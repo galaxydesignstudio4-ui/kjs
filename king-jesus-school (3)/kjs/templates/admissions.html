@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Admissions{% endblock %}{% block body %}
+<img class="head" src="/static/demo/class.jpg" alt=""><section class="top"><h1>Apply for admission</h1><p>Fill in the form and we will call you about the next step.</p></section>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{csrf()}}">
+<label>Child's full name<input name="child" maxlength="100" required value="{{request.form.child}}"></label>
+<label>Date of birth<input type="date" name="dob" required value="{{request.form.dob}}"></label>
+<label>Class applying for<select name="level">{% for l in levels %}<option {% if request.form.level==l %}selected{% endif %}>{{l}}</option>{% endfor %}</select></label>
+<label>Parent or guardian<input name="parent" maxlength="100" required value="{{request.form.parent}}"></label>
+<label>Phone<input type="tel" name="phone" maxlength="20" required value="{{request.form.phone}}"></label>
+<label>Email<input type="email" name="email" maxlength="120" required value="{{request.form.email}}"></label>
+<button class="btn">Send application</button></form>
+{% endblock %}

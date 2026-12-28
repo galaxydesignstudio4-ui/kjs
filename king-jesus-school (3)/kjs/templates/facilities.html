@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Facilities{% endblock %}{% block body %}{% from "parts.html" import cards with context %}<img class="head" src="/static/demo/library.jpg" alt=""><section class="top"><h1>{{s.fac_title}}</h1><p>{{s.fac_text}}</p></section><section>{{cards('facility')}}</section>{% endblock %}

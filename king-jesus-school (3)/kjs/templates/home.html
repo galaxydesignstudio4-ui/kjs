@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}{% block body %}
+{% from "parts.html" import cards with context %}
+<section class="hero"><img class="bg" src="{{pic(s.hero_image,'school')}}" alt=""><div><h1>{{s.hero_title}}</h1><p>{{s.hero_text}}</p><a class="btn navy" href="/about">About us</a> <a class="btn line" href="/admissions">Admissions</a><ul>{% for p in s.points.splitlines() %}<li>{{p}}</li>{% endfor %}</ul></div></section>
+<section class="split facilities" id="facilities"><div class="facilities-intro"><span class="section-kicker">Spaces for bright futures</span><h2>{{s.fac_title}}</h2><p>{{s.fac_text}}</p><a class="text-link" href="/facilities">Explore all facilities →</a></div>{{cards('facility','four facility-grid')}}</section>
+<div class="banner"><img src="{{pic(s.banner_image,'sport')}}" alt=""></div>
+<section><h2>{{s.prog_title}}</h2><p>{{s.prog_text}}</p>{{cards('program','four')}}</section>
+<section><h2>Latest news and activities</h2>{{cards('news')}}<p><a class="btn line" href="/news">See all news</a></p></section>
+<section class="cta"><div class="cta-copy"><span class="section-kicker">Admissions now open</span><h2>{{s.cta_title}}</h2><p>{{s.cta_text}}</p><a class="btn cta-button" href="/admissions">Start your application →</a></div><div class="cta-details"><ul class="cta-stats">{% for line in s.stats.splitlines() %}{% set p=line.split('|') %}<li><b>{{p[0]}}</b><span>{{p[1]}}</span></li>{% endfor %}</ul><blockquote><span class="quote-mark">“</span>{{s.quote}}<footer>{{s.quote_by}}</footer></blockquote></div></section>
+{% endblock %}

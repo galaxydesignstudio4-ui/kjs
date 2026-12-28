@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}{% block body %}
+<img class="head" src="/static/demo/school.jpg" alt=""><section class="top"><h1>Contact us</h1><p>Ask about fees, visits or anything else.</p></section>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{csrf()}}">
+<label>Your name<input name="name" maxlength="100" required value="{{request.form.name}}"></label>
+<label>Phone<input type="tel" name="phone" maxlength="20" required value="{{request.form.phone}}"></label>
+<label>Message<textarea name="body" rows="5" maxlength="1500" required>{{request.form.body}}</textarea></label>
+<button class="btn">Send message</button></form>
+{% endblock %}
