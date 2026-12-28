@@ -39,13 +39,12 @@ with sqlite3.connect(DB) as c:
       created TEXT DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE IF NOT EXISTS news(id INTEGER PRIMARY KEY, title TEXT, body TEXT,
       created TEXT DEFAULT CURRENT_TIMESTAMP);""")
-    c.execute("INSERT INTO admins(username,password) VALUES(?,?) "
-              "ON CONFLICT(username) DO UPDATE SET password=excluded.password",
+    c.execute("INSERT OR IGNORE INTO admins(username,password) VALUES(?,?)",
               ("admin", generate_password_hash("admin")))
 
 UP = os.path.join(app.instance_path, "uploads"); os.makedirs(UP, exist_ok=True)
 # Editable text and pictures: key -> default
-TEXT = dict(school="KING JESUS SCHOOL", tagline="EDUCATION, BEST INVESTMENT", logo="",
+TEXT = dict(school="KING JESUS SCHOOL", tagline="EDUCATION, BEST INVESTMENT", logo="/static/kjs.png",
  hero_title="Raising a generation that is bright, confident and ready to lead",
  hero_text="Quality education from creche to JHS, combining strong learning, good character and technology.",
  hero_image="/static/demo/school.jpg", points="Quality curriculum\nCaring teachers\nActive clubs\nGood character",

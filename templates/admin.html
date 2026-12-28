@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}{% block body %}
+{% set token %}<input type="hidden" name="csrf" value="{{csrf()}}">{% endset %}
+{% macro del(t,i) %}<form method="post" action="/admin/delete/{{t}}/{{i}}" data-confirm><input type="hidden" name="csrf" value="{{csrf()}}"><button class="link">Delete</button></form>{% endmacro %}
+{% macro edit(kind,i) %}<form method="post" action="/admin/item" enctype="multipart/form-data" class="edit"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="kind" value="{{kind}}"><input type="hidden" name="id" value="{{i.id if i else ''}}"><label>Title<input name="title" required value="{{i.title if i else ''}}"></label><label>Text<textarea name="body" rows="3">{{i.body if i else ''}}</textarea></label><label>Picture<input type="file" name="image" accept="image/*"></label><label>Date (news)<input type="date" name="date" value="{{i.date if i else ''}}"></label><label>Order<input type="number" name="pos" value="{{i.pos if i else 0}}"></label><button class="btn">Save</button></form>{% endmacro %}
+
+<section class="admin-head"><div><p class="admin-eyebrow">Staff dashboard</p><h1>Website manager</h1><p>Update website content, pictures and enquiries.</p></div><form method="post" action="/admin/logout">{{token}}<button class="btn line">Log out</button></form></section>
+
+<nav class="admin-nav" aria-label="Dashboard sections">
+  <a href="#website">Website</a><a href="#links">Location & links</a><a href="#content">Content</a><a href="#gallery">Gallery</a><a href="#messages">Messages</a><a href="#account">Account</a>
+</nav>
+
+<div class="admin-layout">
+  <section id="website" class="admin-section">
+    <div class="admin-section-title"><span>01</span><div><h2>Website settings</h2><p>Edit the text and main pictures shown across the website.</p></div></div>
+    <details class="admin-panel"><summary>Website text and main pictures</summary><form method="post" action="/admin/settings" enctype="multipart/form-data" class="edit">{{token}}{% for k in keys %}<label>{{k.replace('_',' ')|capitalize}}{% if k.endswith(('image','logo')) %}<input type="file" name="{{k}}" accept="image/*"><span><input type="checkbox" name="remove_{{k}}"> Remove picture</span>{% else %}<textarea name="{{k}}" rows="2">{{s[k]}}</textarea>{% endif %}</label>{% endfor %}<button class="btn">Save website</button></form></details>
+  </section>
+
+  <section id="links" class="admin-section">
+    <div class="admin-section-title"><span>02</span><div><h2>Location & social links</h2><p>Add the school location, Facebook, TikTok and Galaxy Studio website links.</p></div></div>
+    <details class="admin-panel" open><summary>Location and website links</summary><form method="post" action="/admin/settings" class="edit">{{token}}
+      <label>Google Maps / location link<input type="url" name="location_url" value="{{s.location_url}}" placeholder="https://maps.google.com/..."></label>
+      <label>Facebook link<input type="url" name="facebook_url" value="{{s.facebook_url}}" placeholder="https://facebook.com/..."></label>
+      <label>TikTok link<input type="url" name="tiktok_url" value="{{s.tiktok_url}}" placeholder="https://tiktok.com/@..."></label>
+      <label>Galaxy Studio website link<input type="url" name="studio_url" value="{{s.studio_url}}" placeholder="https://galaxystudio..."></label>
+      <button class="btn">Save links</button>
+    </form></details>
+  </section>
+
+  <section id="content" class="admin-section">
+    <div class="admin-section-title"><span>03</span><div><h2>Website content</h2><p>Manage facilities, programmes, news and academic information.</p></div></div>
+    {% for kind,name in kinds.items() if kind != 'gallery' %}
+    <details class="admin-panel"><summary>{{name}} <b>{{items(kind)|length}}</b></summary>
+      {% for i in items(kind) %}<details class="admin-item"><summary>{{i.title}}</summary>{{edit(kind,i)}}{{del('items',i.id)}}{% endfor %}
+      <details class="admin-item"><summary>＋ Add {{name}}</summary>{{edit(kind,None)}}</details>
+    </details>
+    {% endfor %}
+  </section>
+
+  <section id="gallery" class="admin-section">
+    <div class="admin-section-title"><span>04</span><div><h2>Photo gallery</h2><p>Upload several pictures at once, then edit each caption below.</p></div></div>
+    <form method="post" action="/admin/gallery/bulk" enctype="multipart/form-data" class="admin-panel bulk-upload">{{token}}<h3>Bulk upload</h3><p>Choose JPG, PNG or WEBP pictures. You can select more than one file.</p><label>Pictures<input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple required></label><button class="btn">Upload selected pictures</button></form>
+    <details class="admin-panel" open><summary>Gallery pictures <b>{{items('gallery')|length}}</b></summary>
+      {% for i in items('gallery') %}<details class="admin-item"><summary>{{i.title}}</summary>{{edit('gallery',i)}}{{del('items',i.id)}}{% endfor %}
+      <details class="admin-item"><summary>＋ Add one picture</summary>{{edit('gallery',None)}}</details>
+    </details>
+  </section>
+
+  <section id="messages" class="admin-section">
+    <div class="admin-section-title"><span>05</span><div><h2>Enquiries</h2><p>Review applications and messages sent through the website.</p></div></div>
+    <details class="admin-panel"><summary>Applications <b>{{apps|length}}</b></summary>{% for a in apps %}<article class="enquiry"><h3>{{a.child}} — {{a.level}}</h3><p>Born {{a.dob}}<br>{{a.parent}} · {{a.phone}} · {{a.email}}</p>{{del('applications',a.id)}}{% else %}<p>No applications yet.</p>{% endfor %}</details>
+    <details class="admin-panel"><summary>Messages <b>{{msgs|length}}</b></summary>{% for m in msgs %}<article class="enquiry"><h3>{{m.name}} · {{m.phone}}</h3><p>{{m.body}}</p>{{del('messages',m.id)}}{% else %}<p>No messages yet.</p>{% endfor %}</details>
+  </section>
+
+  <section id="account" class="admin-section">
+    <div class="admin-section-title"><span>06</span><div><h2>Account</h2><p>Change your staff password.</p></div></div>
+    <details class="admin-panel"><summary>Change password</summary><form method="post" action="/admin/password" class="edit">{{token}}<label>Current password<input type="password" name="old" required></label><label>New password<input type="password" name="new" minlength="10" required></label><button class="btn">Change password</button></form></details>
+  </section>
+</div>
+{% endblock %}

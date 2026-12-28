@@ -1,7 +1,0 @@
-{% extends "base.html" %}
-{% block title %}Gallery{% endblock %}{% block body %}
-<img class="head" src="/static/demo/school.jpg" alt="King Jesus School">
-<section class="top"><h1>School gallery</h1><p>Take a look at life, learning and activities at King Jesus School.</p></section>
-<section><div class="gallery-grid">{% for i in items('gallery') %}<button class="gallery-photo" type="button" data-gallery-image="{{pic(i.image, demo_for(i.title, 'gallery'))}}" data-gallery-title="{{i.title}}" data-gallery-body="{{i.body}}" aria-label="View {{i.title}}"><img src="{{pic(i.image, demo_for(i.title, 'gallery'))}}" alt="{{i.title}}" loading="lazy"><span>{{i.title}}</span></button>{% else %}<p>Nothing here yet.</p>{% endfor %}</div></section>
-<dialog id="gallery-dialog" class="gallery-dialog"><button type="button" class="gallery-close" aria-label="Close gallery">×</button><img src="" alt=""><div><h2></h2><p></p></div></dialog>
-{% endblock %}
